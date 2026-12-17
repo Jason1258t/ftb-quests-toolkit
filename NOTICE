@@ -1,0 +1,8 @@
+ftb-quests-toolkit — пакет для чтения и программной правки книг FTB Quests.
+
+Исходный код перенесён из репозитория tfc-core (автор: Jason <ivandomogatskij@gmail.com>), файлы:
+- src/ftbQuests.ts — чтение книги квестов (главы, задачи, награды, зависимости, тексты, иконки, картинки)
+- src/ftbQuestsEdit.ts — правка главы книги по спецификации (merge/replace, id, языки, предупреждения)
+- src/snbt.ts — разбор и запись SNBT в формате FTB Library
+
+Код выпускается под лицензией MIT (см. LICENSE).
