@@ -3,7 +3,7 @@
  * Тексты FTB Quests 2101.x хранит отдельно от глав, по одному файлу на язык, ключи «quest.<id>.title»;
  * чего нет в выбранном языке — берётся из en_us (как в игре).
  */
-import { snbtNum, type SnbtCompound, type SnbtValue } from './snbt.ts';
+import { snbtNum, type SnbtCompound, type SnbtValue } from './snbt.js';
 
 export interface QuestRef {
   /** предмет «mod:id» или тег «#c:ingots/copper» */

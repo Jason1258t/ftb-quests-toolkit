@@ -3,12 +3,12 @@
  * Чистая функция: файлы читает и пишет вызывающий (MCP quest_chapter_put). Поля, которых спецификация не касается
  * (фоны Quest Enhance, флаги скрытия, свои иконки), у существующих квестов и задач сохраняются.
  */
-import { isQuestIdReadable, langKey, newQuestId, stackRefs } from './ftbQuests.ts';
-import { snbtDouble, snbtInline, snbtLong, snbtNum, type SnbtCompound, type SnbtValue } from './snbt.ts';
+import { isQuestIdReadable, langKey, newQuestId, stackRefs } from './ftbQuests.js';
+import { snbtDouble, snbtInline, snbtLong, snbtNum, type SnbtCompound, type SnbtValue } from './snbt.js';
 
-/** Текст на языке: строка — русский; { ru, en } — оба */
-export type SpecText = string | { ru?: string; en?: string };
-export type SpecLines = string | string[] | { ru?: string | string[]; en?: string | string[] };
+/** Текст на языках книги: строка — язык по умолчанию (первый из ctx.locales); Record<язык, строка|строки> — произвольные языки */
+export type SpecText = string | Record<string, string | string[]>;
+export type SpecLines = string | string[] | Record<string, string | string[]>;
 
 export interface SpecTask {
   /** существующая задача: только id — оставить как есть */
@@ -82,11 +82,13 @@ export interface EditContext {
   knownItem?: (id: string) => boolean;
   /** группы глав: id → название */
   groups?: Map<string, string>;
+  /** поддерживаемые языки книги (ключи lang/<язык>.snbt); по умолчанию ['ru_ru', 'en_us'] */
+  locales?: string[];
 }
 
 export interface EditResult {
   chapter: SnbtCompound;
-  /** изменённые таблицы языков: ru_ru, en_us */
+  /** изменённые таблицы языков: ключ — язык (lang/<язык>.snbt) */
   lang: Record<string, SnbtCompound>;
   /** ref → новый id */
   refs: Record<string, string>;
@@ -109,9 +111,12 @@ function sorted(o: SnbtCompound): SnbtCompound {
   return out;
 }
 
-function texts(v: SpecText | SpecLines | undefined): { ru?: string | string[]; en?: string | string[] } {
+function texts(
+  v: SpecText | SpecLines | undefined,
+  defaultLocale: string,
+): Record<string, string | string[]> {
   if (v === undefined) return {};
-  if (typeof v === 'string' || Array.isArray(v)) return { ru: v };
+  if (typeof v === 'string' || Array.isArray(v)) return { [defaultLocale]: v };
   return v;
 }
 
@@ -209,14 +214,14 @@ export function applyChapterSpec(
   ctx: EditContext,
 ): EditResult {
   const warnings: string[] = [];
-  const lang: Record<string, SnbtCompound> = { ru_ru: { ...(langIn.ru_ru ?? {}) }, en_us: { ...(langIn.en_us ?? {}) } };
+  const locales = ctx.locales ?? ['ru_ru', 'en_us'];
+  const lang: Record<string, SnbtCompound> = {};
+  for (const loc of locales) lang[loc] = { ...(langIn[loc] ?? {}) };
   const touched = new Set<string>();
   const setText = (key: string, v: SpecText | SpecLines | undefined, asList = false) => {
-    const t = texts(v);
-    for (const [loc, val] of [
-      ['ru_ru', t.ru],
-      ['en_us', t.en],
-    ] as const) {
+    const t = texts(v, locales[0]);
+    for (const loc of locales) {
+      const val = t[loc];
       if (val === undefined) continue;
       const was = lang[loc][key];
       const next = asList ? (Array.isArray(val) ? val : val.split('\n')) : Array.isArray(val) ? val.join('\n') : val;
