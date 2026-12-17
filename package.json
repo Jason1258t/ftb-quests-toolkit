@@ -1,7 +1,6 @@
 {
   "name": "@jason1258t/ftb-quests-toolkit",
   "version": "0.1.0",
-  "private": true,
   "description": "Чтение и программная правка книг FTB Quests с сохранением неизвестных полей.",
   "type": "module",
   "license": "MIT",
