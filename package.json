@@ -14,6 +14,27 @@
   "bugs": {
     "url": "https://github.com/Jason1258t/ftb-quests-toolkit/issues"
   },
+  "main": "dist/ftbQuests.js",
+  "module": "dist/ftbQuests.js",
+  "types": "dist/ftbQuests.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/ftbQuests.d.ts",
+      "default": "./dist/ftbQuests.js"
+    },
+    "./ftbQuests": {
+      "types": "./dist/ftbQuests.d.ts",
+      "default": "./dist/ftbQuests.js"
+    },
+    "./ftbQuestsEdit": {
+      "types": "./dist/ftbQuestsEdit.d.ts",
+      "default": "./dist/ftbQuestsEdit.js"
+    },
+    "./snbt": {
+      "types": "./dist/snbt.d.ts",
+      "default": "./dist/snbt.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -22,5 +43,13 @@
     "README.md",
     "LICENSE",
     "NOTICE"
-  ]
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
 }
